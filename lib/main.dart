@@ -111,6 +111,46 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
     _saveState();
   }
 
+  Future<void> _showResetDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Reset Application'),
+          content: const Text('Are you sure you want to reset all data? This action cannot be undone.'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Reset'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                _resetApp();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _resetApp() async {
+    if (_prefs != null) {
+      await _prefs!.clear();
+    }
+    setState(() {
+      _counter = 0;
+      _showFirstImage = true;
+    });
+    _animationController.reset();
+    _animationController.forward();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -186,6 +226,16 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
                   'Toggle Theme',
                   style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
                 ),
+              ),
+              const SizedBox(height: 32),
+              ElevatedButton(
+                onPressed: _showResetDialog,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Reset'),
               ),
             ],
           ),
